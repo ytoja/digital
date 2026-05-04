@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digiasiat – oppimateriaali</title>
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --text: #1a1916;
+    --text2: #5a5850;
+    --text3: #8a8878;
+    --border: #e2e0d8;
+    --blue: #1a6bbf;
+    --blue-bg: #e8f0fb;
+    --blue-text: #0d4a8a;
+    --green: #2a7a3b;
+    --green-bg: #e6f4ea;
+    --green-text: #185224;
+    --amber: #c47a0a;
+    --amber-bg: #fef3db;
+    --amber-text: #7a4a04;
+    --red: #c23530;
+    --red-bg: #fce8e7;
+    --red-text: #7a1e1a;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  
+  .header { background: var(--text); color: #fff; padding: 2rem; }
+  .header h1 { font-size: 26px; font-weight: 600; margin-bottom: 4px; }
+  .header p { font-size: 14px; opacity: 0.65; }
+  
+  .nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; gap: 0; overflow-x: auto; }
+  .nav-btn { background: none; border: none; border-bottom: 3px solid transparent; padding: 14px 18px; font-size: 14px; font-weight: 500; color: var(--text2); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  
+  .container { max-width: 820px; margin: 0 auto; padding: 2rem; }
+  
+  .module { display: none; }
+  .module.active { display: block; }
+  
+  .module-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 100px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .badge-red { background: var(--red-bg); color: var(--red-text); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-green { background: var(--green-bg); color: var(--green-text); }
+  
+  h2 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+  .module-intro { font-size: 15px; color: var(--text2); line-height: 1.7; margin-bottom: 1.5rem; }
+  h3 { font-size: 16px; font-weight: 600; margin: 1.5rem 0 10px; }
+  
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; border-top: 3px solid; }
+  .info-card.blue { border-top-color: var(--blue); }
+  .info-card.green { border-top-color: var(--green); }
+  .info-card.amber { border-top-color: var(--amber); }
+  .info-card.red { border-top-color: var(--red); }
+  .info-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .info-card p { font-size: 13px; color: var(--text2); line-height: 1.55; margin: 0; }
+  
+  .tip { background: var(--amber-bg); border-left: 4px solid var(--amber); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 12px 16px; font-size: 14px; color: var(--amber-text); margin: 1rem 0 1.5rem; line-height: 1.6; }
+  .tip strong { font-weight: 600; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+  
+  .tasks-section h3 { font-size: 18px; border-bottom: 2px solid var(--blue); display: inline-block; padding-bottom: 4px; }
+  
+  .task { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 12px; }
+  .task-num { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .task-q { font-size: 16px; font-weight: 500; margin-bottom: 12px; line-height: 1.5; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px 15px; font-size: 14px; cursor: pointer; text-align: left; color: var(--text); transition: all 0.12s; font-family: inherit; }
+  .opt:hover:not(:disabled) { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-text); }
+  .opt.correct { background: var(--green-bg); border-color: var(--green); color: var(--green-text); font-weight: 500; }
+  .opt.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red-text); }
+  .opt:disabled { cursor: default; }
+  .feedback { font-size: 13px; margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-sm); display: none; line-height: 1.55; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--green-bg); color: var(--green-text); border-left: 3px solid var(--green); }
+  .feedback.fail { background: var(--red-bg); color: var(--red-text); border-left: 3px solid var(--red); }
+  
+  .key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 1rem 0 1.5rem; }
+  .key-row { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 14px; }
+  .key { background: var(--surface2); border: 1px solid var(--border); border-bottom: 2px solid var(--border); border-radius: 5px; padding: 4px 10px; font-size: 12px; font-weight: 600; font-family: 'Consolas', monospace; white-space: nowrap; color: var(--text); }
+  .key-desc { font-size: 13px; color: var(--text2); }
+
+  .match-section { margin: 1rem 0; }
+  .match-row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+  .match-label { font-size: 14px; font-weight: 500; min-width: 160px; }
+  .match-select { font-size: 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); cursor: pointer; font-family: inherit; }
+  .check-btn { background: var(--blue); color: #fff; border: none; border-radius: var(--radius-sm); padding: 11px 24px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; font-family: inherit; transition: background 0.15s; }
+  .check-btn:hover { background: var(--blue-text); }
+  .result-box { font-size: 14px; padding: 12px 16px; border-radius: var(--radius-sm); margin-top: 10px; display: none; line-height: 1.6; }
+  .result-box.show { display: block; }
+  .result-box.ok { background: var(--green-bg); color: var(--green-text); border-left: 3px solid var(--green); }
+  .result-box.fail { background: var(--red-bg); color: var(--red-text); border-left: 3px solid var(--red); }
+
+  .score-summary { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-top: 1.5rem; font-size: 14px; color: var(--text2); }
+
+  @media (max-width: 600px) {
+    .container { padding: 1rem; }
+    .nav-btn { padding: 12px 12px; font-size: 13px; }
+    h2 { font-size: 20px; }
+    .key-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Digiasiat – oppimateriaali</h1>
+  <p>Toisen asteen opiskelijoille &nbsp;·&nbsp; Teoria ja tehtävät</p>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showModule('tietoturva', this)">🔒 Tietoturva</button>
+  <button class="nav-btn" onclick="showModule('tietosuoja', this)">🛡️ Tietosuoja</button>
+  <button class="nav-btn" onclick="showModule('ohjelmat', this)">💻 Perusohjelmistot</button>
+  <button class="nav-btn" onclick="showModule('hotkeys', this)">⌨️ Näppäinyhdistelmät</button>
+  <button class="nav-btn" onclick="showModule('lifehacks', this)">💡 Life hacks</button>
+</nav>
+
+<div class="container">
+
+  <!-- TIETOTURVA -->
+  <div class="module active" id="mod-tietoturva">
+    <span class="module-badge badge-red">Moduuli 1</span>
+    <h2>Tietoturva</h2>
+    <p class="module-intro">Tietoturva tarkoittaa, että suojaat tietokoneesi, tiedostosi ja henkilökohtaiset tietosi asiattomalta käytöltä ja haittaohjelmilta. Tietoturva-asiat koskevat jokaista – myös sinua.</p>
+
+    <div class="cards-grid">
+      <div class="info-card red">
+        <h4>Vahva salasana</h4>
+        <p>Vähintään 12 merkkiä: isoja ja pieniä kirjaimia, numeroita ja erikoismerkkejä. Älä käytä samaa salasanaa useissa palveluissa.</p>
+      </div>
+      <div class="info-card blue">
+        <h4>Päivitykset</h4>
+        <p>Pidä käyttöjärjestelmä ja ohjelmat ajan tasalla. Päivitykset korjaavat tietoturva-aukkoja, joita hakkerit voivat käyttää hyväksi.</p>
+      </div>
+      <div class="info-card green">
+        <h4>Virustorjunta</h4>
+        <p>Asenna luotettava virustorjuntaohjelma ja pidä se päivitettynä. Windows Defender on hyvä perussuoja.</p>
+      </div>
+      <div class="info-card amber">
+        <h4>Tietojenkalastelu (phishing)</h4>
+        <p>Älä klikkaa epäilyttäviä linkkejä sähköpostissa tai tekstiviesteissä. Pankit tai viranomaiset eivät kysy salasanojasi sähköpostilla.</p>
+      </div>
+    </div>
+
+    <div class="tip"><strong>Vinkki:</strong> Kaksivaiheinen tunnistautuminen (2FA) tekee tilisi murron huomattavasti vaikeammaksi – ota se käyttöön aina kun se on mahdollista. Useimmissa palveluissa se löytyy asetuksista.</div>
+
+    <hr class="divider">
+    <div class="tasks-section">
+      <h3>Tehtävät – tietoturva</h3>
+    </div>
+    <div id="tasks-tietoturva" style="margin-top:1rem"></div>
+  </div>
+
+  <!-- TIETOSUOJA -->
+  <div class="module" id="mod-tietosuoja">
+    <span class="module-badge badge-amber">Moduuli 2</span>
+    <h2>Tietosuoja ja GDPR</h2>
+    <p class="module-intro">Tietosuoja tarkoittaa, että henkilötietojasi käsitellään asianmukaisesti ja lainmukaisesti. EU:n tietosuoja-asetus GDPR on ollut voimassa vuodesta 2018 ja suojaa kaikkia EU-kansalaisia.</p>
+
+    <div class="info-card blue" style="margin-bottom:12px">
+      <h4>Mitä ovat henkilötiedot?</h4>
+      <p>Kaikki tiedot, joista sinut voidaan tunnistaa: nimi, puhelinnumero, sähköpostiosoite, IP-osoite, sijainti, valokuva jne.</p>
+    </div>
+
+    <h3>Sinun oikeutesi GDPR:n mukaan</h3>
+    <div class="cards-grid">
+      <div class="info-card blue">
+        <h4>Oikeus tietää</h4>
+        <p>Sinulla on oikeus tietää, mitä tietoja sinusta kerätään ja miten niitä käytetään.</p>
+      </div>
+      <div class="info-card green">
+        <h4>Oikeus poistaa</h4>
+        <p>Voit pyytää tietojesi poistamista palvelusta – tätä kutsutaan "oikeudeksi tulla unohdetuksi".</p>
+      </div>
+      <div class="info-card amber">
+        <h4>Oikeus korjata</h4>
+        <p>Sinulla on oikeus korjata virheelliset tai vanhentuneet tietosi.</p>
+      </div>
+      <div class="info-card red">
+        <h4>Oikeus vastustaa</h4>
+        <p>Voit kieltää tietojesi käytön esimerkiksi suoramarkkinointiin.</p>
+      </div>
+    </div>
+
+    <div class="tip"><strong>Muista:</strong> Evästeet ja sosiaalinen media keräävät jatkuvasti tietoa sinusta. Lue yksityisyydensuojakäytännöt ennen kuin hyväksyt! Voit yleensä hyväksyä vain välttämättömät evästeet.</div>
+
+    <hr class="divider">
+    <div class="tasks-section">
+      <h3>Tehtävät – tietosuoja</h3>
+    </div>
+    <div id="tasks-tietosuoja" style="margin-top:1rem"></div>
+  </div>
+
+  <!-- OHJELMAT -->
+  <div class="module" id="mod-ohjelmat">
+    <span class="module-badge badge-blue">Moduuli 3</span>
+    <h2>Perusohjelmistot</h2>
+    <p class="module-intro">Nämä ohjelmat ovat välttämättömiä arjessa ja työelämässä. Jokaisen kannattaa osata käyttää niitä – ne tulevat vastaan opiskelussa, töissä ja vapaa-ajalla.</p>
+
+    <h3>Toimisto-ohjelmat (Microsoft Office / Google Workspace)</h3>
+    <div class="cards-grid">
+      <div class="info-card blue">
+        <h4>Word / Google Docs</h4>
+        <p>Tekstinkäsittely – kirjeet, raportit, hakemukset, esseet.</p>
+      </div>
+      <div class="info-card green">
+        <h4>Excel / Google Sheets</h4>
+        <p>Taulukkolaskenta – budjetti, aikataulut, listat, kaaviot.</p>
+      </div>
+      <div class="info-card amber">
+        <h4>PowerPoint / Google Slides</h4>
+        <p>Esitykset – kalvot, visuaaliset esitykset, oppituntiesittelyt.</p>
+      </div>
+    </div>
+
+    <h3>Muut tärkeät ohjelmat</h3>
+    <div class="cards-grid">
+      <div class="info-card blue">
+        <h4>Verkkoselain</h4>
+        <p>Chrome, Firefox, Edge – tiedonhaku ja verkkopalvelut.</p>
+      </div>
+      <div class="info-card red">
+        <h4>Sähköposti</h4>
+        <p>Outlook, Gmail – asiallinen kirjallinen viestintä.</p>
+      </div>
+      <div class="info-card green">
+        <h4>Pilvipalvelut</h4>
+        <p>OneDrive, Google Drive – tiedostojen tallennus ja jako.</p>
+      </div>
+      <div class="info-card amber">
+        <h4>Videoneuvottelut</h4>
+        <p>Teams, Zoom, Meet – etäkokoukset ja -opetus.</p>
+      </div>
+    </div>
+
+    <div class="tip"><strong>Vinkki:</strong> Microsoft Office ja Google Workspace toimivat hyvin yhdessä. Googlella tehdyt tiedostot voi avata Officella ja päinvastoin.</div>
+
+    <hr class="divider">
+    <div class="tasks-section">
+      <h3>Tehtävä – yhdistä ohjelma ja käyttötarkoitus</h3>
+    </div>
+    <p style="font-size:14px;color:var(--text2);margin:10px 0">Valitse pudotusvalikosta oikea ohjelma jokaiselle käyttötarkoitukselle.</p>
+    <div class="match-section">
+      <div class="match-row"><span class="match-label">Ansioluettelon kirjoittaminen</span><select class="match-select" id="m1"><option value="">– valitse –</option><option>Word / Docs</option><option>Excel / Sheets</option><option>PowerPoint / Slides</option><option>Teams / Zoom</option><option>OneDrive / Drive</option></select></div>
+      <div class="match-row"><span class="match-label">Kuukausibudjetin tekeminen</span><select class="match-select" id="m2"><option value="">– valitse –</option><option>Word / Docs</option><option>Excel / Sheets</option><option>PowerPoint / Slides</option><option>Teams / Zoom</option><option>OneDrive / Drive</option></select></div>
+      <div class="match-row"><span class="match-label">Ryhmäprojektin esittelykalvot</span><select class="match-select" id="m3"><option value="">– valitse –</option><option>Word / Docs</option><option>Excel / Sheets</option><option>PowerPoint / Slides</option><option>Teams / Zoom</option><option>OneDrive / Drive</option></select></div>
+      <div class="match-row"><span class="match-label">Etäpalaveri opettajan kanssa</span><select class="match-select" id="m4"><option value="">– valitse –</option><option>Word / Docs</option><option>Excel / Sheets</option><option>PowerPoint / Slides</option><option>Teams / Zoom</option><option>OneDrive / Drive</option></select></div>
+      <div class="match-row"><span class="match-label">Tiedoston jakaminen kaverille</span><select class="match-select" id="m5"><option value="">– valitse –</option><option>Word / Docs</option><option>Excel / Sheets</option><option>PowerPoint / Slides</option><option>Teams / Zoom</option><option>OneDrive / Drive</option></select></div>
+      <button class="check-btn" onclick="checkMatch()">Tarkista vastaukset</button>
+      <div class="result-box" id="match-result"></div>
+    </div>
+
+    <div id="tasks-ohjelmat" style="margin-top:1rem"></div>
+  </div>
+
+  <!-- HOTKEYS -->
+  <div class="module" id="mod-hotkeys">
+    <span class="module-badge badge-blue">Moduuli 4</span>
+    <h2>Näppäinyhdistelmät (pikanäppäimet)</h2>
+    <p class="module-intro">Näppäinyhdistelmillä teet asioita paljon nopeammin kuin hiirellä. Harjoittele näitä – kun ne tulevat selkärangasta, tietokonetyö sujuu huomattavasti sutjakammin!</p>
+
+    <h3>Yleisimmät Windows-pikanäppäimet</h3>
+    <div class="key-grid">
+      <div class="key-row"><span class="key">Ctrl + C</span><span class="key-desc">Kopioi valittu</span></div>
+      <div class="key-row"><span class="key">Ctrl + V</span><span class="key-desc">Liitä</span></div>
+      <div class="key-row"><span class="key">Ctrl + X</span><span class="key-desc">Leikkaa (siirrä)</span></div>
+      <div class="key-row"><span class="key">Ctrl + Z</span><span class="key-desc">Kumoa viimeisin toiminto</span></div>
+      <div class="key-row"><span class="key">Ctrl + Y</span><span class="key-desc">Tee kumottu uudelleen</span></div>
+      <div class="key-row"><span class="key">Ctrl + S</span><span class="key-desc">Tallenna</span></div>
+      <div class="key-row"><span class="key">Ctrl + A</span><span class="key-desc">Valitse kaikki</span></div>
+      <div class="key-row"><span class="key">Ctrl + F</span><span class="key-desc">Etsi tekstistä</span></div>
+      <div class="key-row"><span class="key">Ctrl + P</span><span class="key-desc">Tulosta</span></div>
+      <div class="key-row"><span class="key">Ctrl + W</span><span class="key-desc">Sulje ikkuna / välilehti</span></div>
+      <div class="key-row"><span class="key">Ctrl + T</span><span class="key-desc">Uusi välilehti selaimessa</span></div>
+      <div class="key-row"><span class="key">Ctrl + Shift + N</span><span class="key-desc">Yksityinen selausikkuna</span></div>
+      <div class="key-row"><span class="key">Alt + Tab</span><span class="key-desc">Vaihda ohjelmaa</span></div>
+      <div class="key-row"><span class="key">Win + D</span><span class="key-desc">Näytä / piilota työpöytä</span></div>
+      <div class="key-row"><span class="key">Win + L</span><span class="key-desc">Lukitse tietokone</span></div>
+      <div class="key-row"><span class="key">Win + nuolinäppäin</span><span class="key-desc">Jaa ikkuna puolikkaisiin</span></div>
+      <div class="key-row"><span class="key">Win + V</span><span class="key-desc">Leikepöydän historia</span></div>
+      <div class="key-row"><span class="key">Win + Shift + S</span><span class="key-desc">Osittainen kuvakaappaus</span></div>
+      <div class="key-row"><span class="key">F2</span><span class="key-desc">Nimeä tiedosto uudelleen</span></div>
+      <div class="key-row"><span class="key">Delete</span><span class="key-desc">Poista tiedosto roskakoriin</span></div>
+    </div>
+
+    <div class="tip"><strong>Mac-käyttäjä?</strong> Korvaa Ctrl-näppäin ⌘ Cmd-näppäimellä suurimmassa osassa yhdistelmiä. Esim. ⌘+C = kopioi.</div>
+
+    <hr class="divider">
+    <div class="tasks-section">
+      <h3>Tehtävät – näppäinyhdistelmät</h3>
+    </div>
+    <div id="tasks-hotkeys" style="margin-top:1rem"></div>
+  </div>
+
+  <!-- LIFE HACKS -->
+  <div class="module" id="mod-lifehacks">
+    <span class="module-badge badge-green">Moduuli 5</span>
+    <h2>Tietokoneen life hacks</h2>
+    <p class="module-intro">Näillä vinkeillä teet tietokonetyöstä nopeampaa, helpompaa ja mukavampaa. Pienet muutokset tavoissa voivat säästää tunteja aikaa pitkällä tähtäimellä.</p>
+
+    <h3>Selaimen vinkit</h3>
+    <div class="cards-grid">
+      <div class="info-card blue">
+        <h4>Kirjanmerkit</h4>
+        <p>Tallenna usein käyttämäsi sivut kirjanmerkkeihin – pääset niihin yhdellä klikkauksella ilman hakemista.</p>
+      </div>
+      <div class="info-card blue">
+        <h4>Välilehtien ryhmittely</h4>
+        <p>Chromessa voit ryhmitellä välilehdet väreittäin – helpottaa, kun välilehtiä on paljon auki yhtä aikaa.</p>
+      </div>
+      <div class="info-card blue">
+        <h4>Incognito-tila</h4>
+        <p>Ctrl+Shift+N avaa yksityisen ikkunan. Historia ei tallennu – hyvä yhteiskäyttökoneilla tai kun ostat yllätyslahjoja.</p>
+      </div>
+    </div>
+
+    <h3>Tiedostot ja kansiot</h3>
+    <div class="cards-grid">
+      <div class="info-card green">
+        <h4>Nimeä tiedostot selkeästi</h4>
+        <p>Käytä muotoa "2024-01_ansioluettelo.docx". Löydät tiedostot helpommin viidenkin vuoden päästä.</p>
+      </div>
+      <div class="info-card green">
+        <h4>Kansiorakenne</h4>
+        <p>Tee selkeä kansiorakenne: Koulu / Työ / Henkilökohtainen. Älä tallenna kaikkea Lataukset-kansioon!</p>
+      </div>
+      <div class="info-card green">
+        <h4>Varmuuskopiot</h4>
+        <p>Tallenna tärkeät tiedostot myös pilvipalveluun. Jos kone hajoaa tai katoaa, tiedot ovat tallessa.</p>
+      </div>
+    </div>
+
+    <h3>Tehokkuusvinkit</h3>
+    <div class="cards-grid">
+      <div class="info-card amber">
+        <h4>Ikkunoiden jakaminen</h4>
+        <p>Win + nuoli jakaa ikkunan puolikkaisiin. Helppo vertailla kahta dokumenttia tai tehdä muistiinpanoja samalla kun katsot videota.</p>
+      </div>
+      <div class="info-card amber">
+        <h4>Virtuaalinen leikepöytä</h4>
+        <p>Win + V näyttää leikepöydän historian – voit liittää tekstejä, joita kopioit aiemmin istunnon aikana.</p>
+      </div>
+      <div class="info-card amber">
+        <h4>Windowsin hakupalkki</h4>
+        <p>Paina Win-näppäin ja kirjoita ohjelman tai tiedoston nimi. Löydät kaiken ilman kansiossa kaivamista.</p>
+      </div>
+      <div class="info-card amber">
+        <h4>Pimeätila</h4>
+        <p>Dark mode vähentää silmien rasitusta. Asetukset → Mukauttaminen → Värit → Tummaksi.</p>
+      </div>
+    </div>
+
+    <div class="tip"><strong>Muista:</strong> Tallenna työ säännöllisesti (Ctrl+S)! Tietokone voi kaatua yllättäen. Ota myös AutoSave-toiminto käyttöön Office-ohjelmissa.</div>
+
+    <hr class="divider">
+    <div class="tasks-section">
+      <h3>Tehtävät – life hacks</h3>
+    </div>
+    <div id="tasks-lifehacks" style="margin-top:1rem"></div>
+  </div>
+
+</div>
+
+<script>
+const quizData = {
+  tietoturva: [
+    { q: "Mikä on hyvä salasana?", opts: ["koira123", "Tyttö#2024!kissa", "salasana", "12345678"], ans: 1, fb: "Oikein! Hyvä salasana on pitkä (12+ merkkiä) ja sisältää isoja ja pieniä kirjaimia, numeroita ja erikoismerkkejä." },
+    { q: "Miksi tietokoneohjelmia pitää päivittää säännöllisesti?", opts: ["Jotta ne näyttävät paremmalta", "Jotta tietoturva-aukot korjataan ennen kuin hakkerit käyttävät niitä hyväksi", "Päivitykset eivät ole tärkeitä", "Vain pelit tarvitsevat päivityksiä"], ans: 1, fb: "Oikein! Päivitykset korjaavat tietoturva-aukkoja. Päivittämätön ohjelma on kuin avonainen ovi hakkereille." },
+    { q: "Saat sähköpostin, jossa pankki pyytää kirjautumaan linkin kautta ja syöttämään salasanasi. Mitä teet?", opts: ["Kirjaudun linkin kautta normaalisti – pankki tarvitsee tietoni", "Klikkaan linkkiä, koska olen utelias mihin se vie", "En klikkaa – menen suoraan pankin sivuille kirjoittamalla osoitteen itse", "Lähetän salasanani vastausviestissä"], ans: 2, fb: "Oikein! Tämä on huijausviesti (phishing). Pankit eivät KOSKAAN pyydä salasanojasi sähköpostissa tai tekstiviestissä." },
+    { q: "Mitä tarkoittaa kaksivaiheinen tunnistautuminen (2FA)?", opts: ["Kirjaudut sisään kahdella eri laitteella yhtä aikaa", "Salasanan lisäksi tarvitaan toinen varmistus, esimerkiksi puhelimeen tuleva koodi", "Sinulla on kaksi eri salasanaa käytössä", "Kirjaudut sisään kaksi kertaa peräkkäin varmuuden vuoksi"], ans: 1, fb: "Oikein! 2FA vaatii salasanan lisäksi toisen varmistuksen. Vaikka joku saisi salasanasi, hän ei pysty kirjautumaan ilman puhelintasi." },
+    { q: "Käytätkö samaa salasanaa useissa palveluissa. Mikä ongelma tässä on?", opts: ["Ei mitään ongelmaa, se on kätevämpää", "Jos yksi palvelu hakkeroidaan, hakkerilla on pääsy kaikkiin palveluihisi", "Salasana kuluu käytössä ja lakkaa toimimasta", "Palvelut kieltävät saman salasanan käytön"], ans: 1, fb: "Oikein! Saman salasanan käyttö on vaarallista. Jos yksi tili murtuu, kaikki muutkin ovat vaarassa. Käytä salasanojen hallintaohjelmaa!" }
+  ],
+  tietosuoja: [
+    { q: "Mitä tarkoittaa lyhenne GDPR?", opts: ["Googlen tiedonkeruuohjelma", "EU:n yleinen tietosuoja-asetus (General Data Protection Regulation)", "Eurooppalainen salasanajärjestelmä", "Tietokonevirusten torjuntastandardi"], ans: 1, fb: "Oikein! GDPR on EU:n tietosuoja-asetus, joka on ollut voimassa vuodesta 2018. Se suojaa EU-kansalaisten henkilötietoja." },
+    { q: "Mikä seuraavista EI ole henkilötieto?", opts: ["Sähköpostiosoite", "Puhelinnumero", "Kaupungin kokonaisväkiluku", "Valokuva kasvoista"], ans: 2, fb: "Oikein! Kaupungin väkiluku ei yksilöi ketään – se ei ole henkilötieto. Kaikki muut esimerkit voivat olla henkilötietoja." },
+    { q: "Mitä tarkoittaa 'oikeus tulla unohdetuksi' (GDPR)?", opts: ["Voit pyytää pankkiasi unohtamaan velkasi", "Voit pyytää palvelua poistamaan kaikki sinusta tallennetut henkilötiedot", "Sinulle ei lähetetä enää mainoksia", "Voit poistaa omat viestisi sosiaalisessa mediassa"], ans: 1, fb: "Oikein! GDPR antaa sinulle oikeuden pyytää, että palvelu poistaa kaikki sinusta tallennetut henkilötiedot." },
+    { q: "Verkkosivusto pyytää hyväksymään evästeet. Mitä sinun kannattaa tehdä?", opts: ["Hyväksyä kaikki evästeet – se on nopeinta", "Hylätä kaikki evästeet aina, joka sivulla", "Lukia mitä evästeitä hyväksytään ja valita vain välttämättömät tai haluamasi", "Evästeet eivät vaikuta mihinkään, valinnalla ei ole väliä"], ans: 2, fb: "Oikein! Evästeet keräävät tietoa käyttäytymisestäsi verkossa. Kannattaa lukia vaihtoehdot ja valita vain tarpeelliset." },
+    { q: "Olet saanut palvelusta sähköpostin, jossa kerrotaan, että tietosi ovat vuotaneet. Mitä teet ensimmäisenä?", opts: ["Ei mitään – tietoturvaloukkauksille ei voi tehdä mitään", "Vaihdan salasanani kyseiseen palveluun välittömästi ja otan 2FA käyttöön", "Poistan koko sähköpostin ja unohdan asian", "Lähetän tilanteen eteenpäin kavereilleni"], ans: 1, fb: "Oikein! Tietoturvaloukkauksen sattuessa vaihda salasana heti. Jos käytit samaa salasanaa muissa palveluissa, vaihda nekin." }
+  ],
+  hotkeys: [
+    { q: "Millä näppäinyhdistelmällä kopioit tekstiä tai tiedoston?", opts: ["Ctrl + V", "Ctrl + C", "Ctrl + X", "Ctrl + Z"], ans: 1, fb: "Oikein! Ctrl + C kopioi valitun sisällön leikepöydälle. Muista: C = Copy = Kopioi." },
+    { q: "Kirjoitit vahingossa pitkän tekstin väärään paikkaan. Miten kumoat toiminnon nopeimmin?", opts: ["Ctrl + Y", "Ctrl + S", "Ctrl + Z", "Ctrl + A"], ans: 2, fb: "Oikein! Ctrl + Z kumoaa viimeisimmän toiminnon. Voit painaa sitä useita kertoja peräkkäin. Z = 'Zurück' (takaisin saksassa)." },
+    { q: "Millä näppäimillä vaihdat nopeasti auki olevasta ohjelmasta toiseen Windowsissa?", opts: ["Ctrl + Tab", "Alt + Tab", "Win + Tab", "Ctrl + Esc"], ans: 1, fb: "Oikein! Alt + Tab näyttää kaikki auki olevat ohjelmat. Pidä Alt pohjassa ja paina Tab valitaksesi ohjelman." },
+    { q: "Haluat lukita tietokoneesi nopeasti kun poistut tilasta hetkeksi. Mikä näppäinyhdistelmä käy?", opts: ["Ctrl + L", "Win + L", "Alt + L", "Ctrl + Alt + Delete"], ans: 1, fb: "Oikein! Win + L lukitsee tietokoneen välittömästi. Aina hyvä tapa poistuttaessa, jotta kukaan ei pääse tietoihisi." },
+    { q: "Haluat ottaa kuvakaappauksen vain osasta näyttöä (ei koko näytöstä). Mikä yhdistelmä käy Windowsissa?", opts: ["Print Screen", "Win + P", "Win + Shift + S", "Ctrl + Print Screen"], ans: 2, fb: "Oikein! Win + Shift + S avaa leikkaustyökalun, jolla voit valita haluamasi alueen näytöltä." },
+    { q: "Olet selaimessa ja haluat avata uuden välilehden ilman hiirtä. Mikä pikanäppäin?", opts: ["Ctrl + N", "Ctrl + T", "Ctrl + W", "Ctrl + Tab"], ans: 1, fb: "Oikein! Ctrl + T avaa uuden välilehden. Ctrl + W sulkee nykyisen välilehden. Nämä kannattaa muistaa!" }
+  ],
+  lifehacks: [
+    { q: "Mihin Incognito-tila (yksityinen selausikkuna) sopii parhaiten?", opts: ["Hakkerointiin ja luvattomaan toimintaan", "Selailuun yhteiskäyttökoneella niin, ettei historia tallennu laitteelle", "Internet-yhteyden nopeuttamiseen", "Tiedostojen lataamiseen ilmaiseksi"], ans: 1, fb: "Oikein! Incognito-tilassa selaushistoria, evästeet ja lomakkeiden tiedot eivät tallennu – käytännöllinen yhteiskäyttökoneilla." },
+    { q: "Miksi tiedostot kannattaa nimetä selkeästi, esim. '2024-01_cv.docx' eikä vain 'dokumentti.docx'?", opts: ["Ei mitään erityistä syytä, nimi ei vaikuta mihinkään", "Jotta kone toimii nopeammin pitkillä nimillä", "Jotta löydät tiedostot helpommin myöhemmin ja tiedät mitä ne sisältävät", "Pitkät nimet ovat tietoturvallisempia"], ans: 2, fb: "Oikein! Selkeä nimeäminen on pieni vaiva, mutta säästää aikaa kun tiedostoja kertyy paljon." },
+    { q: "Miksi tärkeät tiedostot kannattaa tallentaa myös pilvipalveluun (Google Drive, OneDrive)?", opts: ["Pilvipalvelu on aina nopeampi kuin oma kone", "Jos kone hajoaa, varastetaan tai menee rikki, tiedot ovat silti tallessa", "Pilvipalvelu on pakollinen koulussa", "Jotta kaikki näkevät tiedostosi automaattisesti"], ans: 1, fb: "Oikein! Varmuuskopiointi on tärkeää. Kovalevy voi hajota, kone voi kadota – pilvipalvelussa tiedot säilyvät." },
+    { q: "Millä näppäinyhdistelmällä voit jakaa ikkunan puolikkaisiin Windowsissa?", opts: ["Ctrl + nuolinäppäin", "Alt + nuolinäppäin", "Win + vasen/oikea nuolinäppäin", "Shift + nuolinäppäin"], ans: 2, fb: "Oikein! Win + vasen tai oikea nuolinäppäin siirtää ikkunan puolelle näyttöä. Erittäin kätevää kahden dokumentin vertailuun!" },
+    { q: "Mikä on kätevin tapa löytää ohjelma Windowsissa kun et muista missä se sijaitsee?", opts: ["Etsiä sitä käsin kaikista kansioista Resurssienhallinnassa", "Painaa Win-näppäintä ja kirjoittaa ohjelman nimen hakukenttään", "Käynnistää tietokone uudelleen", "Kysyä kaverilta"], ans: 1, fb: "Oikein! Win-näppäimen hakutoiminto on erittäin nopea tapa löytää ohjelmat, tiedostot ja asetukset." }
+  ]
+};
+
+function renderTasks(module) {
+  const container = document.getElementById('tasks-' + module);
+  if (!container || !quizData[module]) return;
+  container.innerHTML = '';
+  quizData[module].forEach((item, i) => {
+    const d = document.createElement('div');
+    d.className = 'task';
+    d.id = `task-${module}-${i}`;
+    d.innerHTML = `
+      <div class="task-num">Tehtävä ${i + 1} / ${quizData[module].length}</div>
+      <div class="task-q">${item.q}</div>
+      <div class="opts">${item.opts.map((o, j) => `<button class="opt" onclick="answer('${module}',${i},${j},this)">${String.fromCharCode(65+j)}) ${o}</button>`).join('')}</div>
+      <div class="feedback" id="fb-${module}-${i}"></div>`;
+    container.appendChild(d);
+  });
+}
+
+function answer(module, qi, chosen, btn) {
+  const item = quizData[module][qi];
+  const taskEl = document.getElementById(`task-${module}-${qi}`);
+  if (taskEl.dataset.done) return;
+  taskEl.dataset.done = '1';
+  const btns = taskEl.querySelectorAll('.opt');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById(`fb-${module}-${qi}`);
+  if (chosen === item.ans) {
+    btns[chosen].classList.add('correct');
+    fb.className = 'feedback show ok';
+    fb.innerHTML = '✓ ' + item.fb;
+  } else {
+    btns[chosen].classList.add('wrong');
+    btns[item.ans].classList.add('correct');
+    fb.className = 'feedback show fail';
+    fb.innerHTML = '✗ Väärin. ' + item.fb;
+  }
+}
+
+function checkMatch() {
+  const correct = {m1:'Word / Docs', m2:'Excel / Sheets', m3:'PowerPoint / Slides', m4:'Teams / Zoom', m5:'OneDrive / Drive'};
+  let score = 0;
+  Object.keys(correct).forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel && sel.value === correct[id]) score++;
+  });
+  const res = document.getElementById('match-result');
+  res.className = 'result-box show ' + (score === 5 ? 'ok' : 'fail');
+  if (score === 5) {
+    res.innerHTML = '✓ Loistavaa! Kaikki 5 oikein!';
+  } else {
+    res.innerHTML = `${score}/5 oikein.<br><strong>Oikeat vastaukset:</strong> Ansioluettelo → Word/Docs, Budjetti → Excel/Sheets, Esittelykalvot → PowerPoint/Slides, Etäpalaveri → Teams/Zoom, Tiedoston jako → OneDrive/Drive.`;
+  }
+}
+
+function showModule(name, btn) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mod-' + name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+['tietoturva','tietosuoja','ohjelmat','hotkeys','lifehacks'].forEach(renderTasks);
+</script>
+</body>
+</html>
